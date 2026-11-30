@@ -11,7 +11,7 @@ class WeatherApp(ctk.CTk):
         super().__init__()
 
         self.title("Weather Dashboard")
-        self.geometry("1000x700")
+        self.geometry("1100x750")
 
         # Header
         title = ctk.CTkLabel(
@@ -21,13 +21,13 @@ class WeatherApp(ctk.CTk):
         )
         title.pack(pady=20)
 
-        # Search section
+        # Search Section
         search_frame = ctk.CTkFrame(self)
         search_frame.pack(pady=10)
 
         self.city_entry = ctk.CTkEntry(
             search_frame,
-            width=300,
+            width=400,
             placeholder_text="Enter City Name"
         )
         self.city_entry.pack(side="left", padx=10, pady=10)
@@ -35,20 +35,20 @@ class WeatherApp(ctk.CTk):
         self.search_button = ctk.CTkButton(
             search_frame,
             text="Search",
+            width=200,
             command=self.search_weather
         )
         self.search_button.pack(side="left", padx=10)
 
-        # Weather Card
+        # Main Weather Card
         self.weather_card = ctk.CTkFrame(
             self,
-            width=700,
+            width=800,
             height=250,
             corner_radius=20
         )
         self.weather_card.pack(pady=20)
 
-        # Temperature
         self.temp_label = ctk.CTkLabel(
             self.weather_card,
             text="--°C",
@@ -56,30 +56,59 @@ class WeatherApp(ctk.CTk):
         )
         self.temp_label.pack(pady=(20, 5))
 
-        # City
         self.city_label = ctk.CTkLabel(
             self.weather_card,
             text="Search a city",
-            font=("Arial", 24)
+            font=("Arial", 28)
         )
         self.city_label.pack()
 
-        # Condition
         self.condition_label = ctk.CTkLabel(
             self.weather_card,
             text="",
-            font=("Arial", 18)
+            font=("Arial", 20)
         )
         self.condition_label.pack(pady=10)
 
-        # Stats
-        self.stats_label = ctk.CTkLabel(
-            self.weather_card,
-            text="",
-            font=("Arial", 16),
-            justify="left"
+        # Stats Cards Section
+        self.stats_frame = ctk.CTkFrame(self)
+        self.stats_frame.pack(pady=15)
+
+        self.humidity_card = ctk.CTkLabel(
+            self.stats_frame,
+            text="💧\nHumidity\n--%",
+            width=180,
+            height=120,
+            font=("Arial", 18)
         )
-        self.stats_label.pack(pady=15)
+        self.humidity_card.grid(row=0, column=0, padx=15, pady=10)
+
+        self.wind_card = ctk.CTkLabel(
+            self.stats_frame,
+            text="🌬\nWind\n-- m/s",
+            width=180,
+            height=120,
+            font=("Arial", 18)
+        )
+        self.wind_card.grid(row=0, column=1, padx=15, pady=10)
+
+        self.pressure_card = ctk.CTkLabel(
+            self.stats_frame,
+            text="📊\nPressure\n-- hPa",
+            width=180,
+            height=120,
+            font=("Arial", 18)
+        )
+        self.pressure_card.grid(row=0, column=2, padx=15, pady=10)
+
+        self.visibility_card = ctk.CTkLabel(
+            self.stats_frame,
+            text="👁\nVisibility\n-- km",
+            width=180,
+            height=120,
+            font=("Arial", 18)
+        )
+        self.visibility_card.grid(row=0, column=3, padx=15, pady=10)
 
     def search_weather(self):
         city = self.city_entry.get()
@@ -90,7 +119,6 @@ class WeatherApp(ctk.CTk):
             self.city_label.configure(text="City not found")
             self.temp_label.configure(text="--°C")
             self.condition_label.configure(text="")
-            self.stats_label.configure(text="")
             return
 
         self.temp_label.configure(
@@ -105,14 +133,21 @@ class WeatherApp(ctk.CTk):
             text=data['weather'][0]['description'].title()
         )
 
-        stats = (
-            f"Humidity: {data['main']['humidity']}%\n"
-            f"Wind Speed: {data['wind']['speed']} m/s\n"
-            f"Pressure: {data['main']['pressure']} hPa\n"
-            f"Visibility: {data['visibility']/1000:.1f} km"
+        self.humidity_card.configure(
+            text=f"💧\nHumidity\n{data['main']['humidity']}%"
         )
 
-        self.stats_label.configure(text=stats)
+        self.wind_card.configure(
+            text=f"🌬\nWind\n{data['wind']['speed']} m/s"
+        )
+
+        self.pressure_card.configure(
+            text=f"📊\nPressure\n{data['main']['pressure']} hPa"
+        )
+
+        self.visibility_card.configure(
+            text=f"👁\nVisibility\n{data['visibility']/1000:.1f} km"
+        )
 
 
 if __name__ == "__main__":
