@@ -1,6 +1,7 @@
 import customtkinter as ctk
 
 from weather_service import get_weather
+from forecast_service import get_forecast
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -11,9 +12,12 @@ class WeatherApp(ctk.CTk):
         super().__init__()
 
         self.title("Weather Dashboard")
-        self.geometry("1100x750")
+        self.geometry("1200x850")
 
-        # Header
+        # =========================
+        # HEADER
+        # =========================
+
         title = ctk.CTkLabel(
             self,
             text="Weather Dashboard",
@@ -21,13 +25,16 @@ class WeatherApp(ctk.CTk):
         )
         title.pack(pady=20)
 
-        # Search Section
+        # =========================
+        # SEARCH SECTION
+        # =========================
+
         search_frame = ctk.CTkFrame(self)
         search_frame.pack(pady=10)
 
         self.city_entry = ctk.CTkEntry(
             search_frame,
-            width=400,
+            width=500,
             placeholder_text="Enter City Name"
         )
         self.city_entry.pack(side="left", padx=10, pady=10)
@@ -35,15 +42,18 @@ class WeatherApp(ctk.CTk):
         self.search_button = ctk.CTkButton(
             search_frame,
             text="Search",
-            width=200,
+            width=250,
             command=self.search_weather
         )
         self.search_button.pack(side="left", padx=10)
 
-        # Main Weather Card
+        # =========================
+        # MAIN WEATHER CARD
+        # =========================
+
         self.weather_card = ctk.CTkFrame(
             self,
-            width=800,
+            width=900,
             height=250,
             corner_radius=20
         )
@@ -59,7 +69,7 @@ class WeatherApp(ctk.CTk):
         self.city_label = ctk.CTkLabel(
             self.weather_card,
             text="Search a city",
-            font=("Arial", 28)
+            font=("Arial", 30)
         )
         self.city_label.pack()
 
@@ -70,14 +80,17 @@ class WeatherApp(ctk.CTk):
         )
         self.condition_label.pack(pady=10)
 
-        # Stats Cards Section
+        # =========================
+        # STATS SECTION
+        # =========================
+
         self.stats_frame = ctk.CTkFrame(self)
-        self.stats_frame.pack(pady=15)
+        self.stats_frame.pack(pady=10)
 
         self.humidity_card = ctk.CTkLabel(
             self.stats_frame,
             text="💧\nHumidity\n--%",
-            width=180,
+            width=200,
             height=120,
             font=("Arial", 18)
         )
@@ -86,7 +99,7 @@ class WeatherApp(ctk.CTk):
         self.wind_card = ctk.CTkLabel(
             self.stats_frame,
             text="🌬\nWind\n-- m/s",
-            width=180,
+            width=200,
             height=120,
             font=("Arial", 18)
         )
@@ -95,7 +108,7 @@ class WeatherApp(ctk.CTk):
         self.pressure_card = ctk.CTkLabel(
             self.stats_frame,
             text="📊\nPressure\n-- hPa",
-            width=180,
+            width=200,
             height=120,
             font=("Arial", 18)
         )
@@ -104,19 +117,58 @@ class WeatherApp(ctk.CTk):
         self.visibility_card = ctk.CTkLabel(
             self.stats_frame,
             text="👁\nVisibility\n-- km",
-            width=180,
+            width=200,
             height=120,
             font=("Arial", 18)
         )
         self.visibility_card.grid(row=0, column=3, padx=15, pady=10)
 
+        # =========================
+        # FORECAST TITLE
+        # =========================
+
+        self.forecast_title = ctk.CTkLabel(
+            self,
+            text="5-Day Forecast",
+            font=("Arial", 24, "bold")
+        )
+        self.forecast_title.pack(pady=(20, 10))
+
+        # =========================
+        # FORECAST CARDS
+        # =========================
+
+        self.forecast_frame = ctk.CTkFrame(self)
+        self.forecast_frame.pack(pady=10)
+
+        self.forecast_cards = []
+
+        for i in range(5):
+            card = ctk.CTkLabel(
+                self.forecast_frame,
+                text="Day\n--°C",
+                width=180,
+                height=120,
+                font=("Arial", 18)
+            )
+
+            card.grid(row=0, column=i, padx=10, pady=10)
+
+            self.forecast_cards.append(card)
+
+    # ======================================
+    # SEARCH WEATHER
+    # ======================================
+
     def search_weather(self):
+
         city = self.city_entry.get()
 
         data = get_weather(city)
+        forecast_data = get_forecast(city)
 
         if data.get("cod") != 200:
-            self.city_label.configure(text="City not found")
+            self.city_label.configure(text="City Not Found")
             self.temp_label.configure(text="--°C")
             self.condition_label.configure(text="")
             return
@@ -148,6 +200,22 @@ class WeatherApp(ctk.CTk):
         self.visibility_card.configure(
             text=f"👁\nVisibility\n{data['visibility']/1000:.1f} km"
         )
+
+        forecast_list = forecast_data["list"]
+
+        indexes = [0, 8, 16, 24, 32]
+
+        for i, index in enumerate(indexes):
+
+            item = forecast_list[index]
+
+            temp = round(item["main"]["temp"])
+
+            day = item["dt_txt"][:10]
+
+            self.forecast_cards[i].configure(
+                text=f"{day}\n{temp}°C"
+            )
 
 
 if __name__ == "__main__":
